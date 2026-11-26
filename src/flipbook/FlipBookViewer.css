@@ -1,0 +1,170 @@
+.dfv {
+  --dfv-bg: radial-gradient(ellipse at center, #f4f4f6 0%, #d5d7dd 100%);
+  --dfv-ink: #3a3d44;
+  --dfv-accent: #2f80ed;
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--dfv-bg); color: var(--dfv-ink);
+  user-select: none; overflow: hidden;
+}
+.dfv:fullscreen { background: var(--dfv-bg); }
+
+.dfv-body { flex: 1; min-height: 0; display: flex; }
+.dfv-stage { position: relative; flex: 1; min-width: 0; }
+
+/* Vùng chứa sách: căn giữa, cuộn được khi phóng to */
+.dfv-scroll {
+  position: absolute; inset: 0 64px; display: flex; overflow: hidden; padding: 16px 0;
+}
+.dfv-scroll.zoomed { overflow: auto; cursor: grab; inset: 0; padding: 16px; }
+.dfv-scroll.zoomed:active { cursor: grabbing; }
+.dfv-book-wrap { margin: auto; flex-shrink: 0; }
+.dfv-book { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .25)); }
+
+/* Trang sách */
+.dfv-page { background: #fff; overflow: hidden; position: relative; }
+.dfv-page img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.dfv-page::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+/* Bóng gáy sách ở giữa hai trang */
+.dfv-page.--left::after { background: linear-gradient(to left, rgba(0,0,0,.18), rgba(0,0,0,0) 8%); }
+.dfv-page.--right::after { background: linear-gradient(to right, rgba(0,0,0,.18), rgba(0,0,0,0) 8%); }
+.dfv-page.--hard { background: #fafafa; }
+
+/* Mũi tên lật trang hai bên */
+.dfv-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border-radius: 50%; border: none;
+  background: rgba(255, 255, 255, .85); color: var(--dfv-ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, opacity .15s; z-index: 5;
+}
+.dfv-arrow.left { left: 8px; }
+.dfv-arrow.right { right: 8px; }
+.dfv-arrow:hover:not(:disabled) { background: #fff; color: var(--dfv-accent); }
+.dfv-arrow:disabled { opacity: 0; pointer-events: none; }
+
+/* Thanh công cụ */
+.dfv-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 52px; padding: 0 12px; background: #fff;
+  box-shadow: 0 -1px 6px rgba(0, 0, 0, .08); z-index: 10;
+}
+.dfv-group { display: flex; align-items: center; gap: 2px; }
+.dfv-btn {
+  width: 38px; height: 38px; border: none; border-radius: 6px;
+  background: transparent; color: var(--dfv-ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.dfv-btn:hover:not(:disabled) { background: #eef0f3; }
+.dfv-btn.active { background: #e3edfc; color: var(--dfv-accent); }
+.dfv-btn:disabled { opacity: .3; cursor: default; }
+
+.dfv-page-input { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.dfv-page-input input {
+  width: 64px; height: 30px; text-align: center; font-size: 14px;
+  border: 1px solid #d0d3d9; border-radius: 4px; color: var(--dfv-ink); background: #fff;
+}
+.dfv-page-input input:focus { outline: none; border-color: var(--dfv-accent); }
+.dfv-page-input span { color: #777; white-space: nowrap; }
+
+/* Menu "Thêm" */
+.dfv-more { position: relative; }
+.dfv-menu-backdrop { position: fixed; inset: 0; z-index: 19; }
+.dfv-menu {
+  position: absolute; right: 0; bottom: 46px; min-width: 200px; padding: 6px;
+  background: #fff; border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); z-index: 20;
+}
+.dfv-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: none; border-radius: 4px; background: none;
+  color: var(--dfv-ink); font-size: 14px; text-decoration: none; cursor: pointer; text-align: left;
+}
+.dfv-menu-item:hover:not(:disabled) { background: #eef0f3; }
+.dfv-menu-item:disabled { opacity: .35; cursor: default; }
+.show-sm { display: none; }
+
+/* Sidebar */
+.dfv-sidebar {
+  width: 220px; flex-shrink: 0; display: flex; flex-direction: column;
+  background: #fff; border-right: 1px solid #e2e4e8; z-index: 6;
+}
+.dfv-sidebar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 6px 6px 14px; font-weight: 600; font-size: 14px; border-bottom: 1px solid #eee;
+}
+.dfv-sidebar-body { flex: 1; overflow-y: auto; }
+.dfv-sidebar-empty { padding: 24px 16px; text-align: center; color: #888; font-size: 14px; }
+
+.dfv-thumbs { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 0; }
+.dfv-thumb {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border: none; background: none; cursor: pointer; color: #777; font-size: 12px; padding: 0;
+}
+.dfv-thumb-img {
+  width: 130px; min-height: 90px; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 2px solid transparent; box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+}
+.dfv-thumb-img img { width: 100%; display: block; }
+.dfv-thumb:hover .dfv-thumb-img { border-color: #b8cff5; }
+.dfv-thumb.active .dfv-thumb-img { border-color: var(--dfv-accent); }
+.dfv-thumb.active { color: var(--dfv-accent); font-weight: 600; }
+
+.dfv-outline, .dfv-outline ul { list-style: none; margin: 0; padding: 0; }
+.dfv-outline { padding: 8px 6px; }
+.dfv-outline ul { padding-left: 14px; }
+.dfv-outline-row { display: flex; align-items: flex-start; }
+.dfv-outline-toggle {
+  width: 20px; height: 28px; flex-shrink: 0; border: none; background: none; padding: 0;
+  display: flex; align-items: center; justify-content: center; color: #888; cursor: pointer;
+}
+.dfv-outline-toggle svg { transition: transform .15s; }
+.dfv-outline-toggle.open svg { transform: rotate(90deg); }
+.dfv-outline-title {
+  flex: 1; border: none; background: none; text-align: left; cursor: pointer;
+  padding: 5px 6px; font-size: 13px; line-height: 18px; color: var(--dfv-ink); border-radius: 4px;
+}
+.dfv-outline-title:hover { background: #eef0f3; color: var(--dfv-accent); }
+
+/* Popup chia sẻ */
+.dfv-modal-backdrop {
+  position: absolute; inset: 0; z-index: 30; background: rgba(0, 0, 0, .35);
+  display: flex; align-items: center; justify-content: center;
+}
+.dfv-modal { width: min(420px, 92%); background: #fff; border-radius: 10px; padding: 8px 16px 18px; }
+.dfv-modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.dfv-note { font-size: 13px; color: #a15c00; background: #fff4e0; padding: 8px 10px; border-radius: 6px; margin: 6px 0 0; }
+.dfv-share-url { display: flex; gap: 6px; margin-top: 12px; }
+.dfv-share-url input { flex: 1; min-width: 0; padding: 8px; border: 1px solid #d0d3d9; border-radius: 6px; font-size: 13px; }
+.dfv-share-url button {
+  padding: 0 14px; border: none; border-radius: 6px; background: var(--dfv-accent); color: #fff; cursor: pointer;
+}
+.dfv-share-list { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
+.dfv-share-list a, .dfv-share-list button {
+  width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 20px; font-weight: 700; text-decoration: none;
+}
+.dfv-share-list .fb { background: #1877f2; font-family: Arial, sans-serif; }
+.dfv-share-list .x { background: #111; }
+.dfv-share-list .mail { background: #6c757d; }
+.dfv-share-list .link { background: #2f80ed; }
+
+/* Spinner khi trang chưa render xong */
+.dfv-spinner {
+  position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border: 3px solid #ddd; border-top-color: var(--dfv-accent); border-radius: 50%;
+  animation: dfv-spin .8s linear infinite;
+}
+.dfv-spinner.small { position: static; display: inline-block; width: 18px; height: 18px; margin: 0; border-width: 2px; }
+@keyframes dfv-spin { to { transform: rotate(360deg); } }
+
+/* Màn hình nhỏ */
+@media (max-width: 640px) {
+  .hide-sm { display: none; }
+  .show-sm { display: block; }
+  .dfv-scroll { inset: 0 8px; }
+  .dfv-arrow { width: 38px; height: 38px; }
+  .dfv-sidebar { position: absolute; inset: 0 auto 52px 0; box-shadow: 4px 0 16px rgba(0, 0, 0, .2); }
+  .dfv-toolbar { padding: 0 4px; }
+}

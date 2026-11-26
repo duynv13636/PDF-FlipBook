@@ -1,0 +1,26 @@
+.app { height: 100%; display: flex; flex-direction: column; }
+.app.dragging main::after {
+  content: 'Thả file PDF vào đây'; position: absolute; inset: 12px; z-index: 50;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  border: 3px dashed #2f80ed; border-radius: 12px; background: rgba(47, 128, 237, .08); color: #2f80ed;
+}
+
+header {
+  display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+  background: #23262d; color: #eee;
+}
+header h1 { font-size: 18px; margin: 0; }
+.file-name { flex: 1; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-btn {
+  margin-left: auto; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+  background: #2f80ed; color: #fff; font-weight: 600; font-size: 14px;
+}
+.upload-btn:hover { background: #4a92f0; }
+
+main { position: relative; flex: 1; min-height: 0; display: flex; background: #e4e5e9; }
+.center-box { margin: auto; text-align: center; color: #444; }
+.center-box p { font-size: 17px; }
+.link-btn { border: none; background: none; color: #2f80ed; cursor: pointer; font-size: 15px; text-decoration: underline; }
+.progress { width: 320px; height: 6px; background: #ccc; border-radius: 3px; overflow: hidden; margin: 0 auto; }
+.progress div { height: 100%; background: #2f80ed; transition: width .2s; }
+.error { color: #d33; }
